@@ -9,6 +9,8 @@ __     __  ______  ______ __     __
    |_|    /_____| /_____|    |_|
 ```
 
+![Dashboard do yzzy-scan (modo demo)](docs/yzzy-dashboard.gif)
+
 > [!CAUTION]
 > **Use o yzzy-scan SOMENTE em alvos que você possui ou para os quais tem autorização ESCRITA.**
 > Varredura de portas, crawling e checagem de vulnerabilidades em sistemas de terceiros sem
