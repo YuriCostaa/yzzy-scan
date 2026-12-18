@@ -1,0 +1,22 @@
+# yzzy-scan — escopo autorizado
+#
+# Liste SOMENTE alvos que você possui ou para os quais tem autorização ESCRITA.
+# Um item por linha; '#' inicia comentário.
+#
+#   example.com        -> apenas o domínio exato
+#   *.example.com      -> qualquer subdomínio (NÃO inclui o domínio raiz)
+#   203.0.113.10       -> IP único
+#   198.51.100.0/28    -> faixa CIDR (mínimo /8 em IPv4, /32 em IPv6)
+#   2001:db8::/48      -> faixa IPv6
+#
+# Uso: copie para scope.txt e edite.
+#   Linux/macOS:  cp scope.example.txt scope.txt
+#   Windows:      Copy-Item scope.example.txt scope.txt
+#
+# As entradas abaixo usam domínios/faixas reservados para documentação
+# (RFC 2606 / RFC 5737) e servem apenas para o modo --demo.
+# REMOVA-AS e coloque seus próprios alvos antes de um scan real.
+
+example.com
+*.example.com
+203.0.113.0/28

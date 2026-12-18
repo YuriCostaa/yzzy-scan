@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>yzzy-scan // dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070a'/%3E%3Cpath d='M7 8l6 8v8M25 8l-6 8' stroke='%232bff88' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style nonce="__YZZY_NONCE__">
+:root{
+  --bg:#05070a; --bg2:#080c11; --panel:#0b1017; --panel2:#0f1620; --line:#18222f; --line2:#233042;
+  --text:#d3dbe4; --muted:#7c8a9b; --green:#2bff88; --cyan:#00e5ff;
+  --critical:#ff2e63; --high:#ff8a00; --medium:#ffd60a; --low:#00e5ff; --info:#8b98a9; --unknown:#5b6575;
+  --mono:ui-monospace,"JetBrains Mono","Fira Code","Cascadia Code",Consolas,"Liberation Mono",Menlo,monospace;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  color:var(--text);font:13.5px/1.5 var(--mono);min-height:100vh;
+  background:
+    radial-gradient(1100px 520px at 0% -10%,rgba(0,229,255,.09),transparent 60%),
+    radial-gradient(900px 480px at 100% 0%,rgba(43,255,136,.08),transparent 60%),
+    var(--bg);
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+a{color:var(--cyan);text-decoration:none} a:hover{text-decoration:underline}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hidden{display:none !important}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;
+  justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--line);
+  background:rgba(5,7,10,.88);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.logo{margin:0;font:700 8px/1.05 var(--mono);white-space:pre;color:var(--green);
+  background:linear-gradient(90deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(43,255,136,.45))}
+.brand-name{font-size:18px;font-weight:700;color:var(--green);text-shadow:0 0 12px rgba(43,255,136,.45);letter-spacing:.5px}
+.brand-name span{color:var(--cyan);text-shadow:0 0 12px rgba(0,229,255,.45)}
+.brand-tag{color:var(--muted);font-size:12px}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input[type=search],button{font:inherit;color:var(--text);background:var(--panel);
+  border:1px solid var(--line2);border-radius:8px;padding:7px 10px;outline:none}
+select{max-width:100%}
+select:focus,input:focus,button:focus-visible,[tabindex]:focus-visible{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,229,255,.22);outline:none}
+button{cursor:pointer;transition:color .15s,border-color .15s}
+button:hover{border-color:var(--green);color:var(--green)}
+
+main{max-width:1440px;margin:0 auto;padding:18px 24px 40px}
+.alert{border:1px solid var(--critical);background:rgba(255,46,99,.08);color:#ffc2d1;border-radius:var(--radius);
+  padding:12px 14px;margin-bottom:14px;white-space:pre-wrap}
+.alert.note{border-color:var(--line2);background:var(--panel);color:var(--muted)}
+.alert code{color:var(--green)}
+
+/* meta bar */
+.metabar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:var(--muted);font-size:12.5px}
+.metabar b{color:var(--text);font-weight:600}
+.metabar .target{color:#fff;font-size:16px;font-weight:700;text-shadow:0 0 10px rgba(0,229,255,.3)}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.pill.demo{color:var(--medium);border-color:rgba(255,214,10,.5);background:rgba(255,214,10,.07)}
+.pill.real{color:var(--green);border-color:rgba(43,255,136,.5);background:rgba(43,255,136,.07)}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.card{position:relative;overflow:hidden;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--panel2),var(--panel))}
+.card::before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,var(--green),var(--cyan));opacity:.75}
+.card .label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1.5px}
+.card .value{font-size:30px;font-weight:700;color:#fff;line-height:1.2;margin-top:4px;text-shadow:0 0 14px rgba(0,229,255,.25)}
+.card .sub{color:var(--muted);font-size:11.5px}
+.card.danger::before{background:linear-gradient(90deg,var(--critical),var(--high))}
+.card.danger .value{color:var(--critical);text-shadow:0 0 14px rgba(255,46,99,.45)}
+.card.ok .value{color:var(--green);text-shadow:0 0 14px rgba(43,255,136,.4)}
+
+/* panels */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;min-width:0}
+.panel h2{margin:0 0 12px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:var(--cyan)}
+.panel h2::before{content:"> ";color:var(--green)}
+.hint{color:var(--muted);font-size:11px;margin-top:6px}
+
+#chart svg{display:block;width:100%;height:auto}
+.bar{cursor:pointer;outline:none}
+.bar .track{fill:#0f1620;stroke:var(--line);stroke-width:1}
+.bar:hover .track,.bar:focus .track{stroke:var(--line2)}
+.bar.active .track{stroke:var(--cyan)}
+.bar .fill{transform-box:fill-box;transform-origin:left center;animation:grow .7s cubic-bezier(.2,.8,.2,1)}
+.bar text{font-family:var(--mono);font-size:12px}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.risk{display:flex;height:6px;border-radius:999px;overflow:hidden;background:#0f1620;margin-top:10px}
+
+.top-list{list-style:none;margin:0;padding:0}
+.top-list li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+.top-list li:hover{background:rgba(0,229,255,.04)}
+.top-list .tname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-list .tcount{color:var(--green);font-weight:700}
+
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:12.5px}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;word-break:break-word}
+.warn-list{margin:8px 0 0;padding-left:18px;color:var(--medium);font-size:12px}
+
+/* tabs + tables */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:12px}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--green);border-bottom-color:var(--green);text-shadow:0 0 10px rgba(43,255,136,.5)}
+.tab .count{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);color:var(--text);font-size:11px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.toolbar input{flex:1 1 260px;min-width:0}
+.table-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;z-index:1;background:var(--panel2);color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--text)}
+th[aria-sort="ascending"]::after{content:" \25B2";color:var(--green)}
+th[aria-sort="descending"]::after{content:" \25BC";color:var(--green)}
+tbody tr:hover td{background:rgba(0,229,255,.035)}
+tbody tr.clickable{cursor:pointer}
+td.wrap{word-break:break-all;min-width:220px}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.dim{color:var(--muted)}
+tr.detail td{background:var(--bg2);padding:12px 16px}
+tr.detail dl.kv{max-width:1100px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tagchip{padding:0 6px;border:1px solid var(--line2);border-radius:4px;color:var(--cyan);font-size:11px}
+.table-foot{color:var(--muted);font-size:11.5px;margin-top:8px}
+.empty{padding:36px 12px;text-align:center;color:var(--muted)}
+
+.sev{display:inline-block;min-width:68px;text-align:center;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.sev-critical{color:var(--critical);background:rgba(255,46,99,.1);box-shadow:0 0 10px rgba(255,46,99,.25)}
+.sev-high{color:var(--high);background:rgba(255,138,0,.1)}
+.sev-medium{color:var(--medium);background:rgba(255,214,10,.08)}
+.sev-low{color:var(--low);background:rgba(0,229,255,.08)}
+.sev-info{color:var(--info);background:rgba(139,152,169,.08)}
+.sev-unknown{color:var(--unknown)}
+.st-2{color:var(--green)} .st-3{color:var(--cyan)} .st-4{color:var(--medium)} .st-5{color:var(--critical)} .st-x{color:var(--muted)}
+
+footer{margin-top:26px;text-align:center;color:var(--muted);font-size:11.5px}
+footer b{color:var(--green)}
+
+@media (max-width:720px){
+  header.top{padding:12px 14px} main{padding:14px}
+  .logo{font-size:6px}
+  .card .value{font-size:24px}
+  .controls{width:100%} .controls select{flex:1}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+<pre class="logo" aria-hidden="true">__     __  ______  ______ __     __
+\ \   / / |___  / |___  / \ \   / /
+ \ \_/ /     / /     / /   \ \_/ /
+  \   /     / /     / /     \   /
+   | |     / /__   / /__     | |
+   |_|    /_____| /_____|    |_|</pre>
+    <div>
+      <div class="brand-name">yzzy<span>-scan</span></div>
+      <div class="brand-tag">recon defensivo // naabu &rarr; katana &rarr; nuclei</div>
+    </div>
+  </div>
+  <div class="controls">
+    <label for="runSelect" class="sr-only">Run</label>
+    <select id="runSelect" aria-label="selecionar run"></select>
+    <button id="refreshBtn" type="button" title="Recarregar lista de runs">&#x21bb; atualizar</button>
+  </div>
+</header>
+
+<main>
+  <div id="alert" class="alert hidden" role="alert"></div>
+
+  <section id="content" class="hidden">
+    <div id="metabar" class="metabar"></div>
+    <div id="cards" class="cards"></div>
+
+    <div class="grid3">
+      <div class="panel">
+        <h2>severidade</h2>
+        <div id="chart"></div>
+        <div id="risk" class="risk" aria-hidden="true"></div>
+        <div class="hint">clique numa barra para filtrar os findings</div>
+      </div>
+      <div class="panel">
+        <h2>top templates</h2>
+        <ul id="topList" class="top-list"></ul>
+        <div class="hint">clique para buscar pelo template</div>
+      </div>
+      <div class="panel">
+        <h2>run</h2>
+        <dl id="runInfo" class="kv"></dl>
+        <ul id="warnList" class="warn-list"></ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-tab="findings" aria-selected="true">findings<span class="count" id="count-findings">0</span></button>
+        <button type="button" class="tab" role="tab" data-tab="ports" aria-selected="false">portas<span class="count" id="count-ports">0</span></button>
+        <button type="button" class="tab" role="tab" data-tab="urls" aria-selected="false">urls<span class="count" id="count-urls">0</span></button>
+      </div>
+      <div class="toolbar">
+        <label for="search" class="sr-only">buscar</label>
+        <input type="search" id="search" placeholder="buscar...   ( / para focar )" autocomplete="off" spellcheck="false">
+        <select id="sevFilter" aria-label="filtrar severidade">
+          <option value="">todas severidades</option>
+          <option value="critical">critical</option>
+          <option value="high">high</option>
+          <option value="medium">medium</option>
+          <option value="low">low</option>
+          <option value="info">info</option>
+          <option value="unknown">unknown</option>
+        </select>
+        <select id="statusFilter" aria-label="filtrar status HTTP" class="hidden">
+          <option value="">todos status</option>
+          <option value="2">2xx</option>
+          <option value="3">3xx</option>
+          <option value="4">4xx</option>
+          <option value="5">5xx</option>
+          <option value="x">sem status</option>
+        </select>
+        <button type="button" id="clearBtn">limpar</button>
+      </div>
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="tableFoot" class="table-foot"></div>
+    </div>
+  </section>
+
+  <footer><b>yzzy</b>-scan &middot; use somente em alvos pr&oacute;prios ou com autoriza&ccedil;&atilde;o escrita</footer>
+</main>
+
+<script nonce="__YZZY_NONCE__">
+(() => {
+  'use strict';
+
+  const SEVS = ['critical', 'high', 'medium', 'low', 'info', 'unknown'];
+  const SEV_RANK = Object.fromEntries(SEVS.map((s, i) => [s, i]));
+  const SEV_COLOR = {critical: '#ff2e63', high: '#ff8a00', medium: '#ffd60a', low: '#00e5ff', info: '#8b98a9', unknown: '#5b6575'};
+  const MAX_ROWS = 1000;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const state = {
+    runs: [], runId: null, data: null, tab: 'findings',
+    q: '', sev: '', status: '',
+    sort: {findings: {key: 'severity', dir: 1}, ports: {key: 'host', dir: 1}, urls: {key: 'url', dir: 1}},
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const nf = new Intl.NumberFormat('pt-BR');
+
+  // ------------------------------------------------------------ helpers
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = String(v);
+        else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    append(node, children);
+    return node;
+  }
+  function svg(tag, attrs, children) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, String(v));
+    append(node, children);
+    return node;
+  }
+  function append(node, children) {
+    if (children === null || children === undefined || children === false) return;
+    for (const c of (Array.isArray(children) ? children : [children])) {
+      if (c === null || c === undefined || c === false) continue;
+      node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+  }
+  const clear = (node) => { while (node.firstChild) node.removeChild(node.firstChild); };
+  const sevOf = (r) => (SEVS.includes(String(r.severity || '').toLowerCase()) ? String(r.severity).toLowerCase() : 'unknown');
+  const safeHref = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : null);
+  const list = (v) => (Array.isArray(v) ? v : (v ? [v] : []));
+  const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (_) { return ''; } };
+  function fmtDate(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return isNaN(d) ? String(iso) : d.toLocaleString('pt-BR');
+  }
+  function fmtDuration(s) {
+    s = Number(s) || 0;
+    if (s < 60) return s.toFixed(s < 10 ? 2 : 0) + 's';
+    const m = Math.floor(s / 60);
+    return m + 'm ' + Math.round(s % 60) + 's';
+  }
+  const sevBadge = (s) => el('span', {class: 'sev sev-' + s, text: s});
+
+  function showAlert(msg, note) {
+    const box = $('#alert');
+    clear(box);
+    if (!msg) { box.classList.add('hidden'); return; }
+    box.className = 'alert' + (note ? ' note' : '');
+    append(box, msg);
+  }
+
+  async function api(path) {
+    const res = await fetch(path, {headers: {Accept: 'application/json'}, cache: 'no-store'});
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' em ' + path);
+    return res.json();
+  }
+
+  // ------------------------------------------------------------ tables
+  const TABLES = {
+    findings: {
+      empty: 'nenhum finding neste run.',
+      columns: [
+        {key: 'severity', label: 'sev', value: (r) => SEV_RANK[sevOf(r)], render: (r) => sevBadge(sevOf(r))},
+        {key: 'name', label: 'nome', value: (r) => r.name || r.template_id},
+        {key: 'template_id', label: 'template', cls: 'dim',
+          value: (r) => r.template_id + (r.matcher_name ? ':' + r.matcher_name : '')},
+        {key: 'matched_at', label: 'alvo', cls: 'wrap'},
+        {key: 'type', label: 'tipo', cls: 'dim'},
+      ],
+      text: (r) => [r.name, r.template_id, r.matcher_name, r.matched_at, r.host, r.type, r.description,
+        list(r.tags).join(' '), list(r.cve).join(' '), list(r.extracted_results).join(' ')].join(' '),
+      detail: true,
+    },
+    ports: {
+      empty: 'nenhuma porta aberta neste run.',
+      columns: [
+        {key: 'host', label: 'host', cls: 'wrap'},
+        {key: 'ip', label: 'ip'},
+        {key: 'port', label: 'porta', cls: 'num', value: (r) => Number(r.port) || 0},
+        {key: 'protocol', label: 'proto', cls: 'dim'},
+        {key: 'service', label: 'serviço'},
+      ],
+      text: (r) => [r.host, r.ip, r.port, r.protocol, r.service].join(' '),
+    },
+    urls: {
+      empty: 'nenhuma URL neste run.',
+      columns: [
+        {key: 'status_code', label: 'status', cls: 'num', value: (r) => Number(r.status_code) || 0,
+          render: (r) => el('span', {class: r.status_code ? 'st-' + String(r.status_code)[0] : 'st-x', text: r.status_code || '-'})},
+        {key: 'method', label: 'método', cls: 'dim'},
+        {key: 'url', label: 'url', cls: 'wrap'},
+        {key: 'content_type', label: 'content-type', cls: 'dim'},
+        {key: 'source', label: 'origem', cls: 'wrap dim'},
+      ],
+      text: (r) => [r.url, r.method, r.status_code, r.content_type, r.source, r.tag].join(' '),
+    },
+  };
+
+  function cellValue(col, r) {
+    if (col.value) return col.value(r);
+    const v = r[col.key];
+    return v === null || v === undefined ? '' : v;
+  }
+
+  function filteredRows() {
+    const cfg = TABLES[state.tab];
+    let rows = (state.data && Array.isArray(state.data[state.tab])) ? state.data[state.tab] : [];
+    const total = rows.length;
+    if (state.tab === 'findings' && state.sev) rows = rows.filter((r) => sevOf(r) === state.sev);
+    if (state.tab === 'urls' && state.status) {
+      rows = rows.filter((r) => (r.status_code ? String(r.status_code)[0] : 'x') === state.status);
+    }
+    const q = state.q.trim().toLowerCase();
+    if (q) {
+      const terms = q.split(/\s+/);
+      rows = rows.filter((r) => { const t = cfg.text(r).toLowerCase(); return terms.every((x) => t.includes(x)); });
+    }
+    const s = state.sort[state.tab];
+    const col = cfg.columns.find((c) => c.key === s.key) || cfg.columns[0];
+    rows = rows.slice().sort((a, b) => {
+      const va = cellValue(col, a), vb = cellValue(col, b);
+      const cmp = (typeof va === 'number' && typeof vb === 'number')
+        ? va - vb
+        : String(va).localeCompare(String(vb), 'pt-BR', {numeric: true, sensitivity: 'base'});
+      return cmp * s.dir;
+    });
+    return {rows, total};
+  }
+
+  function renderTable() {
+    const cfg = TABLES[state.tab];
+    const table = $('#dataTable');
+    const thead = table.tHead, tbody = table.tBodies[0];
+    clear(thead); clear(tbody);
+    const s = state.sort[state.tab];
+
+    const tr = el('tr');
+    for (const col of cfg.columns) {
+      const sorted = s.key === col.key;
+      tr.append(el('th', {
+        scope: 'col', tabindex: 0,
+        'aria-sort': sorted ? (s.dir > 0 ? 'ascending' : 'descending') : 'none',
+        onclick: () => sortBy(col.key),
+        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sortBy(col.key); } },
+      }, col.label));
+    }
+    thead.append(tr);
+
+    const {rows, total} = filteredRows();
+    if (!rows.length) {
+      tbody.append(el('tr', null, el('td', {colspan: cfg.columns.length, class: 'empty'},
+        total ? 'nenhum resultado para o filtro atual.' : cfg.empty)));
+    }
+    const frag = document.createDocumentFragment();
+    for (const r of rows.slice(0, MAX_ROWS)) {
+      const row = el('tr', cfg.detail ? {class: 'clickable', tabindex: 0} : null);
+      for (const col of cfg.columns) {
+        const content = col.render ? col.render(r) : String(cellValue(col, r));
+        row.append(el('td', {class: col.cls || null}, content));
+      }
+      if (cfg.detail) {
+        const toggle = () => toggleDetail(row, r, cfg.columns.length);
+        row.addEventListener('click', toggle);
+        row.addEventListener('keydown', (e) => { if (e.key === 'Enter') toggle(); });
+      }
+      frag.append(row);
+    }
+    tbody.append(frag);
+
+    const shown = Math.min(rows.length, MAX_ROWS);
+    let foot = 'mostrando ' + nf.format(shown) + ' de ' + nf.format(rows.length);
+    if (rows.length !== total) foot += ' (filtrado de ' + nf.format(total) + ')';
+    if (rows.length > MAX_ROWS) foot += ' — refine a busca para ver o restante';
+    $('#tableFoot').textContent = foot;
+  }
+
+  function toggleDetail(row, r, span) {
+    const next = row.nextElementSibling;
+    if (next && next.classList.contains('detail')) { next.remove(); return; }
+    const dl = el('dl', {class: 'kv'});
+    const add = (k, v) => { if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) return; dl.append(el('dt', null, k), el('dd', null, v)); };
+    add('descrição', r.description);
+    add('alvo', r.matched_at);
+    add('host', r.host);
+    add('template', r.template_id);
+    add('matcher', r.matcher_name);
+    add('cve', list(r.cve).join(', '));
+    add('tags', list(r.tags).length ? el('div', {class: 'tags'}, list(r.tags).map((t) => el('span', {class: 'tagchip', text: t}))) : '');
+    add('extraído', list(r.extracted_results).join(' | '));
+    const refs = list(r.reference).map((u) => {
+      const href = safeHref(u);
+      return href ? el('div', null, el('a', {href, target: '_blank', rel: 'noopener noreferrer', text: u})) : el('div', {text: u});
+    });
+    add('referências', refs.length ? refs : '');
+    add('timestamp', fmtDate(r.timestamp));
+    row.after(el('tr', {class: 'detail'}, el('td', {colspan: span}, dl)));
+  }
+
+  function sortBy(key) {
+    const s = state.sort[state.tab];
+    if (s.key === key) s.dir = -s.dir; else { s.key = key; s.dir = 1; }
+    renderTable();
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    $('#sevFilter').classList.toggle('hidden', tab !== 'findings');
+    $('#statusFilter').classList.toggle('hidden', tab !== 'urls');
+    renderTable();
+  }
+
+  // ------------------------------------------------------------ summary
+  function sevCounts(findings) {
+    const c = Object.fromEntries(SEVS.map((s) => [s, 0]));
+    for (const f of findings) c[sevOf(f)] += 1;
+    return c;
+  }
+
+  function renderMeta(meta) {
+    const bar = $('#metabar');
+    clear(bar);
+    bar.append(
+      el('span', {class: 'target', text: meta.target || '?'}),
+      el('span', {class: 'pill ' + (meta.demo ? 'demo' : 'real'), text: meta.demo ? 'demo' : 'scan real'}),
+      el('span', null, ['run ', el('b', {text: meta.run_id})]),
+      el('span', null, ['início ', el('b', {text: fmtDate(meta.started_at)})]),
+      el('span', null, ['duração ', el('b', {text: fmtDuration(meta.duration_s)})]),
+    );
+  }
+
+  function renderCards(data, counts) {
+    const box = $('#cards');
+    clear(box);
+    const hosts = new Set(data.ports.map((p) => p.host || p.ip)).size;
+    const hot = counts.critical + counts.high;
+    const card = (label, value, sub, cls) => el('div', {class: 'card' + (cls ? ' ' + cls : '')}, [
+      el('div', {class: 'label', text: label}), el('div', {class: 'value', text: nf.format(value)}), el('div', {class: 'sub', text: sub}),
+    ]);
+    box.append(
+      card('hosts', hosts, 'com portas abertas'),
+      card('portas', data.ports.length, 'abertas (naabu)'),
+      card('urls', data.urls.length, 'descobertas (katana)'),
+      card('findings', data.findings.length, 'total (nuclei)'),
+      card('crítico + alto', hot, counts.critical + ' critical / ' + counts.high + ' high', hot ? 'danger' : 'ok'),
+    );
+  }
+
+  function renderChart(counts) {
+    const box = $('#chart');
+    clear(box);
+    const max = Math.max(1, ...SEVS.map((s) => counts[s]));
+    const rowH = 30, labelW = 78, barW = 250, w = labelW + barW + 46, h = SEVS.length * rowH + 4;
+    const root = svg('svg', {viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': 'findings por severidade'});
+    const defs = svg('defs');
+    const filter = svg('filter', {id: 'yzzyGlow', x: '-20%', y: '-50%', width: '140%', height: '200%'});
+    filter.append(svg('feGaussianBlur', {stdDeviation: '2.2', result: 'b'}));
+    const merge = svg('feMerge');
+    merge.append(svg('feMergeNode', {in: 'b'}), svg('feMergeNode', {in: 'SourceGraphic'}));
+    filter.append(merge);
+    defs.append(filter);
+    root.append(defs);
+
+    SEVS.forEach((s, i) => {
+      const y = i * rowH + 4;
+      const n = counts[s];
+      const g = svg('g', {class: 'bar' + (state.sev === s ? ' active' : ''), tabindex: 0, role: 'button',
+        'aria-label': s + ': ' + n + ' finding(s)'});
+      g.append(svg('title', null, s + ': ' + n));
+      g.append(svg('text', {x: 0, y: y + 15, fill: SEV_COLOR[s]}, s));
+      g.append(svg('rect', {class: 'track', x: labelW, y, width: barW, height: 20, rx: 4}));
+      if (n > 0) {
+        g.append(svg('rect', {class: 'fill', x: labelW, y, width: Math.max(4, barW * n / max), height: 20, rx: 4,
+          fill: SEV_COLOR[s], 'fill-opacity': 0.9, filter: 'url(#yzzyGlow)'}));
+      }
+      g.append(svg('text', {x: labelW + barW + 8, y: y + 15, fill: n ? '#ffffff' : '#5b6575'}, String(n)));
+      g.addEventListener('click', () => filterSeverity(s));
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); filterSeverity(s); } });
+      root.append(g);
+    });
+    box.append(root);
+
+    const risk = $('#risk');
+    clear(risk);
+    const total = SEVS.reduce((a, s) => a + counts[s], 0);
+    if (total) {
+      for (const s of SEVS) {
+        if (!counts[s]) continue;
+        const seg = el('div');
+        seg.style.width = (100 * counts[s] / total) + '%';
+        seg.style.background = SEV_COLOR[s];
+        risk.append(seg);
+      }
+    }
+  }
+
+  function renderTop(findings) {
+    const ul = $('#topList');
+    clear(ul);
+    const agg = new Map();
+    for (const f of findings) {
+      const id = f.template_id || '?';
+      const cur = agg.get(id) || {id, name: f.name || id, n: 0, sev: 'unknown'};
+      cur.n += 1;
+      if (SEV_RANK[sevOf(f)] < SEV_RANK[cur.sev]) cur.sev = sevOf(f);
+      agg.set(id, cur);
+    }
+    const top = [...agg.values()].sort((a, b) => SEV_RANK[a.sev] - SEV_RANK[b.sev] || b.n - a.n).slice(0, 8);
+    if (!top.length) { ul.append(el('li', {class: 'empty'}, 'sem findings')); return; }
+    for (const t of top) {
+      const li = el('li', {tabindex: 0, title: t.id}, [sevBadge(t.sev), el('span', {class: 'tname', text: t.name}), el('span', {class: 'tcount', text: '×' + t.n})]);
+      const go = () => { state.sev = ''; $('#sevFilter').value = ''; state.q = t.id; $('#search').value = t.id; setTab('findings'); renderChart(sevCounts(state.data.findings)); };
+      li.addEventListener('click', go);
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      ul.append(li);
+    }
+  }
+
+  function renderRunInfo(meta) {
+    const dl = $('#runInfo');
+    clear(dl);
+    const cfg = meta.config || {};
+    const rows = [
+      ['alvo', meta.target],
+      ['run_id', meta.run_id],
+      ['modo', meta.demo ? 'demo (sem rede)' : 'scan real'],
+      ['início', fmtDate(meta.started_at)],
+      ['fim', fmtDate(meta.finished_at)],
+      ['duração', fmtDuration(meta.duration_s)],
+      ['rate-limit', cfg.rate_limit ? cfg.rate_limit + ' req/s' : '-'],
+      ['portas', cfg.ports || '-'],
+      ['exclui tags', list(cfg.exclude_tags).join(', ') || '-'],
+      ['escopo', list(meta.scope_entries).length + ' entrada(s)'],
+      ['versão', meta.yzzy_version || '-'],
+    ];
+    for (const [k, v] of rows) dl.append(el('dt', {text: k}), el('dd', {text: v === undefined || v === null ? '-' : v}));
+    const wl = $('#warnList');
+    clear(wl);
+    for (const w of list(meta.warnings)) wl.append(el('li', {text: w}));
+  }
+
+  function filterSeverity(s) {
+    state.sev = state.sev === s ? '' : s;
+    $('#sevFilter').value = state.sev;
+    if (state.tab !== 'findings') setTab('findings'); else renderTable();
+    renderChart(sevCounts(state.data.findings));
+  }
+
+  function renderAll() {
+    const data = state.data;
+    for (const k of ['ports', 'urls', 'findings']) if (!Array.isArray(data[k])) data[k] = [];
+    const counts = sevCounts(data.findings);
+    renderMeta(data.meta || {});
+    renderCards(data, counts);
+    renderChart(counts);
+    renderTop(data.findings);
+    renderRunInfo(data.meta || {});
+    for (const k of ['findings', 'ports', 'urls']) $('#count-' + k).textContent = nf.format(data[k].length);
+    renderTable();
+    $('#content').classList.remove('hidden');
+  }
+
+  // ------------------------------------------------------------ data flow
+  async function loadRuns(preferred) {
+    try {
+      state.runs = await api('/api/runs');
+    } catch (err) {
+      showAlert('não foi possível carregar os runs: ' + err.message + '\nabra o dashboard com: yzzy serve');
+      return;
+    }
+    const sel = $('#runSelect');
+    clear(sel);
+    if (!state.runs.length) {
+      $('#content').classList.add('hidden');
+      sel.append(el('option', {value: '', text: 'nenhum run'}));
+      showAlert(['nenhum run encontrado. gere dados de exemplo com: ', el('code', {text: 'yzzy scan example.com --demo --authorized'})], true);
+      return;
+    }
+    showAlert(null);
+    for (const r of state.runs) {
+      const label = r.run_id + ' — ' + (r.target || '?') + (r.demo ? ' [demo]' : '') + ' · ' + ((r.counts || {}).findings || 0) + ' findings';
+      sel.append(el('option', {value: r.run_id, text: label}));
+    }
+    const ids = state.runs.map((r) => r.run_id);
+    const want = [preferred, hashId(), state.runId].find((id) => id && ids.includes(id)) || ids[0];
+    sel.value = want;
+    await selectRun(want);
+  }
+
+  async function selectRun(id) {
+    try {
+      state.data = await api('/api/runs/' + encodeURIComponent(id));
+    } catch (err) {
+      showAlert('falha ao carregar o run ' + id + ': ' + err.message);
+      return;
+    }
+    state.runId = id;
+    if (hashId() !== id) history.replaceState(null, '', '#' + encodeURIComponent(id));
+    showAlert(null);
+    renderAll();
+  }
+
+  // ------------------------------------------------------------ events
+  $('#runSelect').addEventListener('change', (e) => { if (e.target.value) selectRun(e.target.value); });
+  $('#refreshBtn').addEventListener('click', () => loadRuns(state.runId));
+  document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  let searchTimer = null;
+  $('#search').addEventListener('input', (e) => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { state.q = e.target.value; renderTable(); }, 120);
+  });
+  $('#sevFilter').addEventListener('change', (e) => {
+    state.sev = e.target.value;
+    renderTable();
+    if (state.data) renderChart(sevCounts(state.data.findings));
+  });
+  $('#statusFilter').addEventListener('change', (e) => { state.status = e.target.value; renderTable(); });
+  $('#clearBtn').addEventListener('click', () => {
+    state.q = ''; state.sev = ''; state.status = '';
+    $('#search').value = ''; $('#sevFilter').value = ''; $('#statusFilter').value = '';
+    if (state.data) { renderChart(sevCounts(state.data.findings)); renderTable(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) { e.preventDefault(); $('#search').focus(); }
+    if (e.key === 'Escape' && document.activeElement === $('#search')) { $('#search').value = ''; state.q = ''; renderTable(); }
+  });
+  window.addEventListener('hashchange', () => {
+    const id = hashId();
+    if (id && id !== state.runId && state.runs.some((r) => r.run_id === id)) { $('#runSelect').value = id; selectRun(id); }
+  });
+
+  loadRuns();
+})();
+</script>
+</body>
+</html>

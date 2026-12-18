@@ -2,3 +2,6 @@ runs/
 __pycache__/
 *.duckdb
 .venv/
+scope.txt
+.pytest_cache/
+*.egg-info/

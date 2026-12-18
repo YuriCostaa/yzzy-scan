@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yzzy-scan"
+version = "0.1.0"
+description = "yzzy-scan: recon defensivo (naabu -> katana -> nuclei) com dashboard local"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["security", "recon", "nuclei", "naabu", "katana", "dashboard"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+load = ["dlt[duckdb]>=0.4"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+yzzy = "yzzy_scan.cli:main"
+
+[tool.setuptools]
+packages = ["yzzy_scan"]
+
+[tool.setuptools.package-data]
+yzzy_scan = ["dashboard.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
