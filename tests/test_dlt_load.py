@@ -56,8 +56,8 @@ def test_load_into_duckdb(store, tmp_path):
     assert result["counts"]["findings"] > 0
     con = duckdb.connect(str(db))
     try:
-        n = con.execute("select count(*) from yzzy.findings").fetchone()[0]
-        run_ids = {r[0] for r in con.execute("select distinct run_id from yzzy.ports").fetchall()}
+        n = con.execute("select count(*) from recon.findings").fetchone()[0]
+        run_ids = {r[0] for r in con.execute("select distinct run_id from recon.ports").fetchall()}
     finally:
         con.close()
     assert n == result["counts"]["findings"]

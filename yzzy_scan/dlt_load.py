@@ -1,6 +1,6 @@
 """``yzzy load``: carrega os runs em DuckDB via dlt (dependência opcional).
 
-Tabelas (dataset ``yzzy``): ``runs``, ``ports``, ``urls``, ``findings`` —
+Tabelas (dataset ``recon``): ``runs``, ``ports``, ``urls``, ``findings`` —
 todas com ``run_id``. Carga idempotente (merge por ``run_id`` + ``seq``).
 
 Instalação: ``pip install "dlt[duckdb]"`` ou ``pip install "yzzy-scan[load]"``.
@@ -93,7 +93,7 @@ def load_runs(
     runs_dir: Union[str, Path] = "runs",
     db_path: Union[str, Path] = "yzzy.duckdb",
     run_ids: Optional[Sequence[str]] = None,
-    dataset: str = "yzzy",
+    dataset: str = "recon",
     pipeline_name: str = "yzzy_scan",
     pipelines_dir: Optional[Union[str, Path]] = None,
 ) -> Dict[str, Any]:
@@ -110,10 +110,16 @@ def load_runs(
     data = {table: list(table_rows(store, table, ids)) for table in TABLES}
     runs = list(run_rows(store, ids))
 
-    resources = [dlt.resource(runs, name="runs", write_disposition="merge", primary_key="run_id")]
+    # run_id parece um timestamp (20261218T104332Z): sem a dica, o dlt o converte em data.
+    text_id = {"run_id": {"data_type": "text"}}
+    resources = [
+        dlt.resource(runs, name="runs", write_disposition="merge", primary_key="run_id", columns=text_id)
+    ]
     for table in TABLES:
         resources.append(
-            dlt.resource(data[table], name=table, write_disposition="merge", primary_key=["run_id", "seq"])
+            dlt.resource(
+                data[table], name=table, write_disposition="merge", primary_key=["run_id", "seq"], columns=text_id
+            )
         )
 
     kwargs: Dict[str, Any] = {"pipeline_name": pipeline_name, "dataset_name": dataset}

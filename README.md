@@ -99,7 +99,7 @@ yzzy serve                 # --port 9000  --open  --runs-dir runs
 
 # 3) carga em DuckDB (yzzy.duckdb) via dlt
 yzzy load                  # --db yzzy.duckdb  --run 20261218T104332Z
-duckdb yzzy.duckdb "select severity, count(*) from yzzy.findings group by 1 order by 2 desc"
+duckdb yzzy.duckdb "select severity, count(*) from recon.findings group by 1 order by 2 desc"
 ```
 
 Scan real (alvo seu, listado no escopo):
